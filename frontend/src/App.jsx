@@ -1643,123 +1643,107 @@ value={item}
 
 <div
 style={{
+marginLeft:"auto",
 display:"flex",
-gap:"16px",
-marginLeft:"auto"
+justifyContent:"flex-end"
+}}
+>
+
+<div
+style={{
+display:"flex",
+background:"#11161d",
+border:"1px solid #374151",
+borderRadius:"16px",
+padding:"4px",
+width:"420px",
+boxShadow:"0 4px 20px rgba(0,0,0,0.25)"
 }}
 >
 
 <button
-
 onClick={()=>{
-
 setDetailsMode(true);
-
 setCraftPlanMode(false);
-
 setWarehouseMode(false);
-
 }}
-
 style={{
-padding:"16px 24px",
-minWidth:"120px",
-
-background:
-detailsMode
-?
-"#2563eb"
-:
-"#11161d",
-
-border:"1px solid #374151",
+flex:1,
+padding:"14px",
+border:"none",
 borderRadius:"12px",
-color:"white",
-cursor:"pointer"
+cursor:"pointer",
+background:detailsMode ? "#2563eb" : "transparent",
+color:detailsMode ? "white" : "#9ca3af",
+fontWeight:"700",
+boxShadow:detailsMode
+? "0 0 20px rgba(37,99,235,0.35)"
+: "none",
+transition:"all 0.2s ease"
 }}
-
 >
 Details
 </button>
 
 <button
-
-onClick={() => {
-
-
-setCraftPlanMode(
-v => !v
-);
-
-setWarehouseMode(false);
-
+onClick={()=>{
+setCraftPlanMode(true);
 setDetailsMode(false);
+setWarehouseMode(false);
 }}
-
 style={{
-padding:"16px 24px",
-minWidth:"120px",
-
-background:
-craftPlanMode
-?
-"#2563eb"
-:
-"#11161d",
-
-border:"1px solid #374151",
+flex:1,
+padding:"14px",
+border:"none",
 borderRadius:"12px",
-color:"white",
-cursor:"pointer"
+cursor:"pointer",
+background:craftPlanMode ? "#2563eb" : "transparent",
+color:craftPlanMode ? "white" : "#9ca3af",
+fontWeight:"700",
+boxShadow:craftPlanMode
+? "0 0 20px rgba(37,99,235,0.35)"
+: "none",
+transition:"all 0.2s ease"
 }}
 >
 Craft Plan
 </button>
 
 <button
-
-onClick={async ()=>{
+onClick={async()=>{
 
 if(
 Object.keys(
 warehouseBlueprints
-).length === 0
+).length===0
 ){
-
 await loadWarehouseBlueprints();
-
 }
-setWarehouseMode(
-v => !v
-);
 
+setWarehouseMode(true);
+setDetailsMode(false);
 setCraftPlanMode(false);
 
-setDetailsMode(false);
-
 }}
-
 style={{
-padding:"16px 24px",
-minWidth:"120px",
-
-background:
-warehouseMode
-?
-"#2563eb"
-:
-"#11161d",
-
-border:"1px solid #374151",
+flex:1,
+padding:"14px",
+border:"none",
 borderRadius:"12px",
-color:"white",
-cursor:"pointer"
+cursor:"pointer",
+background:warehouseMode ? "#2563eb" : "transparent",
+color:warehouseMode ? "white" : "#9ca3af",
+fontWeight:"700",
+boxShadow:warehouseMode
+? "0 0 20px rgba(37,99,235,0.35)"
+: "none",
+transition:"all 0.2s ease"
 }}
 >
 Warehouse
 </button>
 
-
+</div>
 
 </div>
 
