@@ -1,0 +1,43 @@
+cd /opt/sc-platform/backend
+node index.js
+
+cd /opt/sc-platform/frontend
+npm run dev -- --host
+
+Проверить живы ли сессии:
+tmux ls
+
+Подключиться:
+tmux attach -t work
+
+ПОДКЛЮЧЕНИЕ К БД
+sudo -u postgres psql -d starcitizen
+
+ЗАПУСК ФРОНТ СБОРКИ
+npm run build
+
+
+ПЕРЕЗАПУСК И ПРОВЕРКА СТАТУСА БЕКЕНДА
+pm2 restart all
+
+
+
+
+показывает тип, подтип и пример названия чертежа
+SELECT DISTINCT ON(type, subtype)
+
+    type,
+    subtype,
+    product_name
+
+FROM blueprints
+
+WHERE
+    type IS NOT NULL
+AND
+    subtype IS NOT NULL
+
+ORDER BY
+    type,
+    subtype,
+    product_name;
