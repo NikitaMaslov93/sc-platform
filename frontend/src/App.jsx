@@ -12,6 +12,10 @@ setAllBlueprints
 =
 useState([]);
 
+const [datasetVersion,setDatasetVersion] =
+useState("");
+
+
 const [
 showCraftDialog,
 setShowCraftDialog
@@ -21,6 +25,11 @@ const [
 selectedCraftItems,
 setSelectedCraftItems
 ] = useState({});
+
+const [
+hoveredFilter,
+setHoveredFilter
+] = useState(null);
 
 const [
 warehouseSearch,
@@ -92,6 +101,22 @@ first_name:firstName
 );
 
 },[]);
+
+useEffect(()=>{
+
+fetch(
+`${API}/dataset/version`
+)
+.then(r=>r.json())
+.then(data=>
+setDatasetVersion(
+data.version
+)
+);
+
+},[]);
+
+
 
 
 const [selectedBlueprint,setSelectedBlueprint]=useState(null);
@@ -885,6 +910,21 @@ selectedFilter
 
 }
 
+function getBlueprintCraftable(
+guid
+){
+
+const virtual =
+getSelectedVirtualWarehouse();
+
+return !Object.values(
+virtual
+).some(
+qty => qty < 0
+);
+
+}
+
 function openCraftDialog(){
 
 const selected = {};
@@ -1281,34 +1321,75 @@ return virtual;
 
 }
 
+function canCraftBlueprint(guid){
+
+const count =
+productionPlan[guid] || 0;
+
+const fullBlueprint =
+warehouseBlueprints[guid];
+
+if(!fullBlueprint){
+return false;
+}
+
+return (
+fullBlueprint.ingredients || []
+).every(ingredient=>{
+
+const name =
+ingredient.resource_name;
+
+const required =
+Number(
+ingredient.quantity || 0
+) * count;
+
+const available =
+warehouseMap[name] || 0;
+
+return available >= required;
+
+});
+
+}
+
 return(
 
 <>
 
 <div style={{
-background:"#0b0f14",
-color:"white",
+background:"#060b14",
+color:"#f1f5f9",
 minHeight:"100vh",
 padding:"20px",
 fontFamily:"Arial"
 }}>
 
-<h1>
+<div
+style={{
+position:"absolute",
+top:"8px",
+right:"12px",
+fontSize:"11px",
+color:"white"
+}}
+>
+{datasetVersion} | {userId} | {username} | {firstName}
+</div>
+
+<h1
+style={{
+fontFamily:"Orbitron, sans-serif",
+fontWeight:"700",
+letterSpacing:"1px",
+color:"#f1f5f9",
+marginBottom:"20px"
+}}
+>
 Star Citizen Blueprints
 </h1>
 
-<div style={{
-padding:"16px",
-marginBottom:"10px",
-background:"#222",
-borderRadius:"12px"
-}}>
-ID: {userId}
-<br/>
-USER: {username}
-<br/>
-NAME: {firstName}
-</div>
 
 <input
 value={query}
@@ -1327,11 +1408,9 @@ boxSizing:"border-box",
 padding:"16px",
 marginBottom:"20px",
 
-background:"#11161d",
-
-border:"1px solid #374151",
-
-borderRadius:"12px",
+background:"#111827",
+border:"1px solid rgba(30,41,59,.8)",
+borderRadius:"14px",
 
 color:"white",
 
@@ -1362,6 +1441,14 @@ flex:"0"
 
 value={selectedFilter}
 
+onMouseEnter={()=>
+setHoveredFilter("filter")
+}
+
+onMouseLeave={()=>
+setHoveredFilter(null)
+}
+
 onChange={(e)=>{
 
 const value=
@@ -1388,13 +1475,33 @@ padding:"16px",
 
 minWidth:"120px",
 
-background:"#11161d",
+background:"#111827",
 
-border:"1px solid #374151",
+border:
+hoveredFilter==="filter"
+? "1px solid #06b6d4"
+: "1px solid rgba(6,182,212,.35)",
+
+boxShadow:
+hoveredFilter==="filter"
+? "0 0 12px rgba(6,182,212,.35)"
+: "none",
 
 borderRadius:"12px",
 
-color:"white"
+color:"white",
+
+outline:"none",
+
+appearance:"none",
+
+WebkitAppearance:"none",
+
+MozAppearance:"none",
+
+cursor:"pointer",
+
+transition:"all .2s ease"
 
 }}
 
@@ -1443,6 +1550,14 @@ value={
 selectedSubfilter
 }
 
+onMouseEnter={()=>
+setHoveredFilter("subfilter")
+}
+
+onMouseLeave={()=>
+setHoveredFilter(null)
+}
+
 onChange={(e)=>{
 
 const value=
@@ -1466,13 +1581,33 @@ padding:"16px",
 
 minWidth:"120px",
 
-background:"#11161d",
+background:"#111827",
 
-border:"1px solid #374151",
+border:
+hoveredFilter==="subfilter"
+? "1px solid #06b6d4"
+: "1px solid rgba(6,182,212,.35)",
+
+boxShadow:
+hoveredFilter==="subfilter"
+? "0 0 12px rgba(6,182,212,.35)"
+: "none",
 
 borderRadius:"12px",
 
-color:"white"
+color:"white",
+
+outline:"none",
+
+appearance:"none",
+
+WebkitAppearance:"none",
+
+MozAppearance:"none",
+
+cursor:"pointer",
+
+transition:"all .2s ease"
 
 }}
 
@@ -1528,6 +1663,14 @@ value={
 selectedModuleType
 }
 
+onMouseEnter={()=>
+setHoveredFilter("module")
+}
+
+onMouseLeave={()=>
+setHoveredFilter(null)
+}
+
 onChange={(e)=>
 setSelectedModuleType(
 e.target.value
@@ -1540,13 +1683,33 @@ padding:"16px",
 
 minWidth:"120px",
 
-background:"#11161d",
+background:"#111827",
 
-border:"1px solid #374151",
+border:
+hoveredFilter==="module"
+? "1px solid #06b6d4"
+: "1px solid rgba(6,182,212,.35)",
+
+boxShadow:
+hoveredFilter==="module"
+? "0 0 12px rgba(6,182,212,.35)"
+: "none",
 
 borderRadius:"12px",
 
-color:"white"
+color:"white",
+
+outline:"none",
+
+appearance:"none",
+
+WebkitAppearance:"none",
+
+MozAppearance:"none",
+
+cursor:"pointer",
+
+transition:"all .2s ease"
 
 }}
 
@@ -1590,6 +1753,14 @@ value={
 selectedModuleSize
 }
 
+onMouseEnter={()=>
+setHoveredFilter("size")
+}
+
+onMouseLeave={()=>
+setHoveredFilter(null)
+}
+
 onChange={(e)=>
 setSelectedModuleSize(
 e.target.value
@@ -1597,12 +1768,39 @@ e.target.value
 }
 
 style={{
+
 width:"80px",
+
 padding:"16px",
-background:"#11161d",
-border:"1px solid #374151",
+
+background:"#111827",
+
+border:
+hoveredFilter==="size"
+? "1px solid #06b6d4"
+: "1px solid rgba(6,182,212,.35)",
+
+boxShadow:
+hoveredFilter==="size"
+? "0 0 12px rgba(6,182,212,.35)"
+: "none",
+
 borderRadius:"12px",
-color:"white"
+
+color:"white",
+
+outline:"none",
+
+appearance:"none",
+
+WebkitAppearance:"none",
+
+MozAppearance:"none",
+
+cursor:"pointer",
+
+transition:"all .2s ease"
+
 }}
 
 >
@@ -1652,7 +1850,7 @@ justifyContent:"flex-end"
 <div
 style={{
 display:"flex",
-background:"#11161d",
+background:"#111827",
 border:"1px solid #374151",
 borderRadius:"16px",
 padding:"4px",
@@ -1673,7 +1871,7 @@ padding:"14px",
 border:"none",
 borderRadius:"12px",
 cursor:"pointer",
-background:detailsMode ? "#2563eb" : "transparent",
+background:detailsMode ? "#06b6d4" : "transparent",
 color:detailsMode ? "white" : "#9ca3af",
 fontWeight:"700",
 boxShadow:detailsMode
@@ -1697,7 +1895,7 @@ padding:"14px",
 border:"none",
 borderRadius:"12px",
 cursor:"pointer",
-background:craftPlanMode ? "#2563eb" : "transparent",
+background:craftPlanMode ? "#06b6d4" : "transparent",
 color:craftPlanMode ? "white" : "#9ca3af",
 fontWeight:"700",
 boxShadow:craftPlanMode
@@ -1731,7 +1929,7 @@ padding:"14px",
 border:"none",
 borderRadius:"12px",
 cursor:"pointer",
-background:warehouseMode ? "#2563eb" : "transparent",
+background:warehouseMode ? "#06b6d4" : "transparent",
 color:warehouseMode ? "white" : "#9ca3af",
 fontWeight:"700",
 boxShadow:warehouseMode
@@ -1753,12 +1951,13 @@ Warehouse
 
 <div style={{
 display:"grid",
-gridTemplateColumns:"45% 55%",
-gap:"20px"
+gridTemplateColumns:"59% 41%",
+gap:"20px",
+height:"80vh"
 }}>
 
 <div style={{
-maxHeight:"80vh",
+height:"100%",
 overflowY:"auto"
 }}>
 
@@ -1836,7 +2035,7 @@ bp.guid
 style={{
 padding:"16px",
 marginBottom:"10px",
-background:"#11161d",
+background:"#111827",
 borderRadius:"10px",
 cursor:"pointer",
 display:"flex",
@@ -2019,6 +2218,17 @@ onClick={(e)=>{
 e.stopPropagation();
 decreaseProduction(bp.guid);
 }}
+style={{
+width:"32px",
+height:"32px",
+background:"#111827",
+color:"#06b6d4",
+border:"1px solid #06b6d4",
+borderRadius:"8px",
+cursor:"pointer",
+fontWeight:"700",
+fontSize:"18px"
+}}
 >
 -
 </button>
@@ -2042,7 +2252,7 @@ bp.guid,
 
 craftPlanMode
 
-? 999999
+? 99
 
 : getMaxCraftable(bp)
 
@@ -2059,6 +2269,17 @@ bp.guid
 )
 
 );
+}}
+style={{
+width:"32px",
+height:"32px",
+background:"#111827",
+color:"#06b6d4",
+border:"1px solid #06b6d4",
+borderRadius:"8px",
+cursor:"pointer",
+fontWeight:"700",
+fontSize:"18px"
 }}
 >
 +
@@ -2150,7 +2371,11 @@ TEAM
 
 
 
-<div>
+<div
+style={{
+paddingRight:"20px"
+}}
+>
 
 {
 
@@ -2160,10 +2385,13 @@ warehouseMode
 (
 <div
 style={{
-background:"#1a1a1a",
+background:"#111827",
+border:"1px solid rgba(30,41,59,.8)",
 padding:"20px",
 borderRadius:"12px",
-height:"100%"
+height:"78vh",
+display:"flex",
+flexDirection:"column"
 }}
 >
 
@@ -2175,6 +2403,7 @@ Warehouse
 style={{
 display:"flex",
 gap:"12px",
+flexWrap:"wrap",
 alignItems:"center",
 marginBottom:"16px"
 }}
@@ -2194,11 +2423,13 @@ placeholder="Search Material"
 
 style={{
 flex:"2",
-padding:"10px",
-background:"#11161d",
+height:"42px",
+padding:"0 12px",
+background:"#111827",
 border:"1px solid #374151",
 borderRadius:"8px",
-color:"white"
+color:"white",
+boxSizing:"border-box"
 }}
 
 />
@@ -2216,7 +2447,7 @@ e.target.value
 style={{
 flex:"1",
 padding:"10px",
-background:"#11161d",
+background:"#111827",
 border:"1px solid #374151",
 borderRadius:"8px",
 color:"white"
@@ -2274,6 +2505,14 @@ Loading materials...
 
 </div>
 }
+
+<div
+style={{
+height:"600px",
+overflowY:"auto",
+paddingRight:"8px"
+}}
+>
 
 {
 (Array.isArray(allMaterials)
@@ -2460,7 +2699,7 @@ width:"90px",
 
 padding:"6px",
 
-background:"#11161d",
+background:"#111827",
 
 border:"1px solid #444",
 
@@ -2478,6 +2717,7 @@ color:"white"
 
 })
 }
+</div>
 
 </div>
 )
@@ -2491,10 +2731,13 @@ craftPlanMode
 
 <div
 style={{
-background:"#1a1a1a",
+background:"#111827",
+border:"1px solid rgba(30,41,59,.8)",
 padding:"20px",
 borderRadius:"12px",
-height:"100%"
+height:"78vh",
+display:"flex",
+flexDirection:"column"
 }}
 >
 
@@ -2524,10 +2767,11 @@ style={{
 width:"100%",
 padding:"12px",
 marginBottom:"16px",
-background:"#2563eb",
+background:"#22c55e",
 border:"none",
 borderRadius:"8px",
-color:"white",
+color:"#ffffff",
+boxShadow:"0 4px 16px rgba(34,197,94,.35)",
 cursor:"pointer"
 }}
 
@@ -2573,7 +2817,7 @@ e.target.value
 style={{
 width:"50%",
 padding:"10px",
-background:"#11161d",
+background:"#111827",
 border:"1px solid #374151",
 borderRadius:"8px",
 color:"white"
@@ -2607,7 +2851,7 @@ e.target.value
 style={{
 width:"50%",
 padding:"10px",
-background:"#11161d",
+background:"#111827",
 border:"1px solid #374151",
 borderRadius:"8px",
 color:"white"
@@ -2640,10 +2884,7 @@ Smallest Deficit
 
 <div
 style={{
-display:"flex",
-flexDirection:"column",
-gap:"8px",
-maxHeight:"500px",
+height:"600px",
 overflowY:"auto"
 }}
 >
@@ -2859,9 +3100,11 @@ missing.toFixed(2)
 (
 
 selectedBlueprint && (
-
-<div>
-
+<div
+style={{
+paddingRight:"20px"
+}}
+>
 
 
 <h2>
@@ -2905,7 +3148,19 @@ v.guid
 
 style={{
 marginRight:"8px",
-marginBottom:"8px"
+marginBottom:"8px",
+padding:"8px 14px",
+
+background:
+selectedBlueprint.blueprint.guid === v.guid
+? "#06b6d4"
+: "#111827",
+
+color:"#f1f5f9",
+border:"1px solid #06b6d4",
+borderRadius:"10px",
+cursor:"pointer",
+fontWeight:"600"
 }}
 
 >
@@ -2928,8 +3183,8 @@ v.product_name.match(/"(.*?)"/)[1]
 <div
 style={{
 display:"flex",
-gap:"25px",
-alignItems:"flex-start"
+flexDirection:"column",
+gap:"25px"
 }}
 >
 
@@ -2983,12 +3238,12 @@ i.quantity
 </div>
 
 
-
 <div
 style={{
 display:"flex",
 gap:"20px",
-marginTop:"20px"
+width:"100%",
+alignItems:"stretch"
 }}
 >
 
@@ -3002,7 +3257,7 @@ flex:1
 style={{
 padding:"16px",
 borderRadius:"12px",
-background:"#11161d"
+background:"#111827"
 }}
 >
 
@@ -3090,9 +3345,7 @@ showAllOwners
 }
 
 </div>
-
 </div>
-
 <div
 style={{
 flex:1
@@ -3103,7 +3356,7 @@ flex:1
 style={{
 padding:"16px",
 borderRadius:"12px",
-background:"#11161d"
+background:"#111827"
 }}
 >
 
@@ -3156,6 +3409,7 @@ padding:"6px 0"
 }
 
 </div>
+</div>
 
 {
 selectedBlueprint.wishlist.length>5
@@ -3189,8 +3443,6 @@ showAllWishlist
 </button>
 
 }
-
-</div>
 
 </div>
 
@@ -3247,6 +3499,11 @@ productionPlan[guid] || 0;
 const selected =
 selectedCraftItems[guid];
 
+const canCraft =
+canCraftBlueprint(
+guid
+);
+
 return(
 
 <div
@@ -3268,12 +3525,12 @@ cursor:"pointer",
 
 background:
 
-selected
+!selected
+? "#374151"
 
+: canCraft
 ? "#166534"
-
-: "#374151"
-
+: "#991b1b"
 }}
 
 >
@@ -3377,46 +3634,137 @@ marginTop:"20px"
 
 style={{
 flex:1,
-padding:"10px"
+padding:"10px",
+background:"#22c55e",
+color:"#ffffff",
+border:"none",
+borderRadius:"10px",
+fontWeight:"700",
+cursor:"pointer",
+boxShadow:"0 4px 16px rgba(34,197,94,.35)"
 }}
 
 onClick={()=>{
 
 const selectedItems =
-
 craftPlanData.filter(
-bp=>
-
+bp =>
 selectedCraftItems[
 bp.blueprint.guid
 ]
-
 );
 
-console.log(
-"CRAFT ITEMS",
-selectedItems
+if(selectedItems.length===0){
+
+alert(
+"No blueprints selected."
+);
+
+return;
+
+}
+
+const deficits =
+Object.entries(
+getSelectedVirtualWarehouse()
+)
+.filter(
+([,qty]) => qty < 0
+);
+
+if(deficits.length>0){
+
+const craftableItems =
+selectedItems.filter(
+bp =>
+canCraftBlueprint(
+bp.blueprint.guid
+)
 );
 
 alert(
-`Selected: ${
-selectedItems.length
-}`
+`Only ${
+craftableItems.length
+} blueprint(s) can be crafted.\nUse Craft Available Only.`
 );
 
-}}
+return;
 
+}
+
+alert(
+`Craft ${selectedItems.length} selected blueprint(s)?`
+);
+}}
 >
 
 Craft Selected
 
 </button>
 
+{
+Object.entries(
+getSelectedVirtualWarehouse()
+)
+.some(
+([,qty]) => qty < 0
+)
+&&
+
 <button
 
 style={{
 flex:1,
-padding:"10px"
+padding:"10px",
+background:"#f59e0b",
+color:"#ffffff",
+border:"none",
+borderRadius:"10px",
+fontWeight:"700",
+cursor:"pointer"
+}}
+
+onClick={()=>{
+
+const craftableItems =
+craftPlanData.filter(
+bp =>
+selectedCraftItems[
+bp.blueprint.guid
+]
+&&
+canCraftBlueprint(
+bp.blueprint.guid
+)
+);
+
+alert(
+`Crafting ${
+craftableItems.length
+} available blueprint(s)`
+);
+
+}}
+
+>
+
+Craft Available Only
+
+</button>
+
+}
+
+<button
+
+style={{
+flex:1,
+padding:"10px",
+background:"#1e293b",
+color:"#f1f5f9",
+border:"1px solid #334155",
+borderRadius:"10px",
+fontWeight:"600",
+cursor:"pointer"
 }}
 
 onClick={()=>
@@ -3428,6 +3776,8 @@ setShowCraftDialog(false)
 Close
 
 </button>
+
+
 
 </div>
 
